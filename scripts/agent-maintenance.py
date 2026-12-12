@@ -376,6 +376,9 @@ def main():
             print("Idle:", idle())
             return
         require((WORK / "rollback-tested").is_file(), "test rollback before updating")
+        notice = WORK / "weekly-notice"
+        if notice.exists():
+            deliver(notice)
         notices = []
         try:
             deadline = time.monotonic() + 7200
@@ -399,7 +402,13 @@ def main():
                     initial = git("rev-parse", "HEAD")
         finally:
             if notices:
-                run("python3", ROOT / "scripts/agent-notify.py", "Updated " + ", ".join(notices))
+                notice.write_text("Updated " + ", ".join(notices))
+                deliver(notice)
+
+
+def deliver(notice):
+    print(run("python3", ROOT / "scripts/agent-notify.py", notice.read_text()))
+    notice.unlink()
 
 
 if __name__ == "__main__":

@@ -41,7 +41,7 @@ Use chezmoi commands for managed-file changes per [policies/chezmoi.md](policies
 7. **Codex sign-ins.** When a person is at the terminal, the installer signs in to Codex for the CLI (`codex login --device-auth`) and, with a separate login, for Hermes (`hermes auth add openai-codex --type oauth`), each only when that login is missing; the owner approves each device code with the ChatGPT subscription. These logins cannot come from 1Password because their refresh tokens rotate ([runtime sign-ins](policies/credentials.md#runtime-sign-ins)). The gateway picks up Hermes' login on its next turn. An unattended run names the missing sign-ins instead. A failed sign-in stops the installer with an error, and rerunning it retries.
 8. **Omarchy update.** When a person is at the terminal (no `--non-interactive`, a TTY present), the installer finishes with `omarchy-update`, the update Omarchy's first-run notification offers, reading answers from the terminal. It asks before it starts and may offer to remove orphaned packages or to reboot; those prompts ignore `-y` in Omarchy 4.0.4 and never return without a person, so an unattended run leaves the update to the operator and says so. The update runs in Omarchy's environment (its `env-bootstrap` sets `OMARCHY_PATH`) and without the service-account token. A failed update stops the installer with an error.
 
-Apply starts two services, the Hermes gateway and T3 Code, and configures no integrations beyond mail, the agent CLIs, and Hermes' Telegram channel. Others arrive as later increments of this repository. The workspace clone, the Codex sign-ins, and the Omarchy update are installer steps, not part of apply: reapply never changes `~/brain` or depends on it (it only checks whether the checkout has a `SOUL.md` to link) and never updates Omarchy, and runtime state is not restored.
+Apply starts the Hermes gateway and T3 Code. On enrolled workstations, script 85 enables the [maintenance timers](runbooks/agent-maintenance.md). The workspace clone, the Codex sign-ins, and the Omarchy update are installer steps, not part of apply: reapply never changes `~/brain` or depends on it (it only checks whether the checkout has a `SOUL.md` to link) and never updates Omarchy, and runtime state is not restored.
 
 ## Managed state
 
@@ -118,6 +118,10 @@ Use local `chezmoi-with-op apply` for key recovery before attempting SSH source 
 A new workstation's Hermes gateway starts live. Apply registers the repository sync job every five minutes. It fast-forwards only clean tracking checkouts without unpushed commits. Setup apply also requires the saved `dotfiles_branch` and its matching upstream on `origin`, and never forces target conflicts. Production defaults to `main`. Unchanged failures wake repair at most hourly. The installer and sync share `run.lock`. See [repository synchronization](runbooks/sync-brain-and-dotfiles.md).
 
 Apply also registers a monthly Hermes release check. The job runs `~/.hermes/scripts/hermes-release-check.sh` with no model call. It sends a Telegram notice when the newest stable Hermes release differs from the pin in apply script 50. Hermes moves to a new release only through a pin change that passes the acceptance checks. See [Hermes updates](runbooks/update-hermes.md).
+
+### Scheduled maintenance
+
+Systemd runs the daily and weekly jobs outside the services they update. The weekly job holds the synchronization lock during each signed pin change. It publishes only after live checks pass. A separate timer can report both schedules to Honeybadger. The workstation keeps enrollment records and backups outside Git. A fresh install requires a [rollback test and enrollment](runbooks/agent-maintenance.md).
 
 ## Validation
 

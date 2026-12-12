@@ -116,7 +116,9 @@ Run `hermes cron run sync-brain-and-dotfiles` to trigger synchronization through
 
 Follow [the T3 Code linking runbook](runbooks/link-t3-code.md) to link the workstation to the owner's T3 Code.
 
-## Hermes updates
+## Agent updates
+
+On an enrolled workstation, systemd checks Codex, Claude Code and Copilot daily at 03:00 local time. It checks stable T3 Code, Hermes and standalone Browser Use on Sunday at 04:00. See [maintenance and monitoring](runbooks/agent-maintenance.md) for enrollment, recovery and the optional Honeybadger check-in.
 
 Hermes stays at the release that apply script 50 pins. Do not run `hermes update`. A monthly Hermes job sends a Telegram notice when a newer stable release exists. Follow [the Hermes update runbook](runbooks/update-hermes.md) from a terminal session on the workstation.
 

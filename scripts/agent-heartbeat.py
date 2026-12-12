@@ -38,7 +38,8 @@ def schedule(now, directory, name, hour, grace, weekly=False):
     success = directory / (name + "-success")
     require(trigger.exists() and due.timestamp() <= trigger.stat().st_mtime <= now.timestamp(),
             timer + " missed its run")
-    require(success.exists() and trigger.stat().st_mtime <= success.stat().st_mtime <= now.timestamp(),
+    # During the next run, the timer stamp advances before the completion deadline.
+    require(success.exists() and due.timestamp() <= success.stat().st_mtime <= now.timestamp(),
             name + " overdue")
 
 

@@ -12,7 +12,7 @@ Use one workstation on the default branch. Run the commands below in its active 
 
 The [daily script](../scripts/agent-daily.sh) updates Codex, Claude Code and Copilot through mise at 03:00. It retains old binaries for running processes. The [weekly script](../scripts/agent-maintenance.py) checks stable releases on Sunday at 04:00. It waits up to two hours for idle sessions. It updates the standalone Browser Use package through uv and checks its package version separately from its CLI version.
 
-Each service update stops the idle service and copies its files before changing the pin. The updater checks the signed change, applies it and runs [workstation assertions](../tests/assertions.sh) before pushing. Maintenance skips the paid search test. The remaining live model checks use subscriptions. After the push, it checks the remote and records the applied revision. The [Telegram sender](../scripts/agent-notify.py) reads the gateway's home channel and bot settings. It can report changes and failures while the gateway is down.
+Each service update stops the idle service and copies its files before changing the pin. The updater checks the signed change, applies it and runs [workstation assertions](../tests/assertions.sh) before pushing. Maintenance skips the paid search test. The remaining live model checks use subscriptions. After the push, it checks the remote and records the applied revision. The [Telegram sender](../scripts/agent-notify.py) reads the gateway's home channel and bot settings. It can report changes and failures while the gateway is down. It retries network errors twice. If Telegram accepts a message but loses the response, a retry can duplicate it. The next weekly run retries an unconfirmed change notice before updating.
 
 ## Recovery
 
