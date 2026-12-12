@@ -404,5 +404,6 @@ def main():
 
 if __name__ == "__main__":
     os.environ["GIT_TERMINAL_PROMPT"] = "0"
-    os.umask(0o077)
+    # Match interactive chezmoi modes. Backups stay inside a 0700 directory.
+    os.umask(0o022)
     main()
