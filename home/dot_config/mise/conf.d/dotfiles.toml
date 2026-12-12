@@ -8,3 +8,4 @@ chezmoi = "latest"
 1password-cli = "latest"
 # Cloudflare's CLI, to deploy the agent's website. Runs on Omarchy's Node.
 "npm:wrangler" = "latest"
+"github:koalaman/shellcheck" = "latest"

@@ -1,0 +1,10 @@
+[Unit]
+Description=Update agent CLIs
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+Persistent=true
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

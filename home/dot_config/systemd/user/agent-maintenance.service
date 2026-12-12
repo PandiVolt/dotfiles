@@ -1,0 +1,15 @@
+[Unit]
+Description=Update agent services and Browser Use
+OnFailure=agent-failure@%N.service
+
+[Service]
+Type=oneshot
+UMask=0077
+StateDirectory=agent-maintenance
+StateDirectoryMode=0700
+Environment=PATH=%h/.local/bin:%h/.local/share/mise/shims:/usr/local/bin:/usr/bin:/bin
+UnsetEnvironment=OP_SERVICE_ACCOUNT_TOKEN OP_VAULT OP_FORMAT CODEX_API_KEY OPENAI_API_KEY ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN
+TimeoutStartSec=infinity
+ExecStart=/usr/bin/python3 %h/.local/share/chezmoi/scripts/agent-maintenance.py
+ExecStartPost=/usr/bin/touch %S/agent-maintenance/agent-maintenance-success
+ExecStartPost=/usr/bin/rm -f %S/agent-maintenance/agent-maintenance-failed

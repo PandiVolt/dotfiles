@@ -1,0 +1,15 @@
+[Unit]
+Description=Update agent CLIs
+OnFailure=agent-failure@%N.service
+
+[Service]
+Type=oneshot
+UMask=0077
+StateDirectory=agent-maintenance
+StateDirectoryMode=0700
+Environment=PATH=%h/.local/bin:%h/.local/share/mise/shims:/usr/local/bin:/usr/bin:/bin
+UnsetEnvironment=OP_SERVICE_ACCOUNT_TOKEN OP_VAULT OP_FORMAT CODEX_API_KEY OPENAI_API_KEY ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN
+TimeoutStartSec=55min
+ExecStart=/usr/bin/bash %h/.local/share/chezmoi/scripts/agent-daily.sh
+ExecStartPost=/usr/bin/touch %S/agent-maintenance/agent-daily-success
+ExecStartPost=/usr/bin/rm -f %S/agent-maintenance/agent-daily-failed
