@@ -84,7 +84,7 @@ codex login --device-auth    # when not signed in (an attended install runs it);
 codex exec "..."             # GPT-6.1 Terra on high, on the ChatGPT login only
 claude -p "..."              # Opus 5.5 on the subscription token
 hermes auth add openai-codex --type oauth  # when not signed in (an attended install runs it): Hermes' own Codex login
-hermes -z "..."               # GPT-6.1 Terra through Hermes' own sign-in, at the release pinned in apply script 50
+hermes -z "..."               # GPT-6.3 Astra at medium effort through Hermes' own sign-in
 t3 service status            # T3 Code's background service, at the version pinned in apply script 70
 ```
 
