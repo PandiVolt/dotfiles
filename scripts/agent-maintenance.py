@@ -379,21 +379,41 @@ def main():
         notice = WORK / "weekly-notice"
         if notice.exists():
             deliver(notice)
+        # Read versions without touching a running service or browser.
+        uv = HERMES / "bin/uv"
+        env = dict(os.environ, UV_TOOL_BIN_DIR=str(uv.parent))
+        run(HERMES / "bin/browser-use", "--version")
+        require(re.search(r"^browser-use v", run(uv, "tool", "list", env=env), re.M),
+                "Browser Use is not registered with uv")
+        outdated = run(uv, "tool", "list", "--outdated", env=env, timeout=300)
+        gateway = json.loads((HERMES / "gateway_state.json").read_text())
+        require(gateway["code_sha"] == re.search(r"^HERMES_COMMIT=(\w+)$",
+                (SCRIPTS / PINS["Hermes"]).read_text(), re.M)[1], "Hermes pin mismatch")
+        t3 = re.search(r"^T3_VERSION=([\d.]+)$", (SCRIPTS / PINS["T3"]).read_text(), re.M)[1]
+        require(run("t3", "--version") == "t3 v" + t3 and
+                json.loads((T3 / "runtime/service-state.json").read_text())["activeVersion"] == t3,
+                "T3 pin mismatch")
+        run("systemctl", "--user", "is-active", "--quiet", UNITS["Hermes"])
+        run("systemctl", "--user", "is-active", "--quiet", UNITS["T3"])
         notices = []
-        try:
-            deadline = time.monotonic() + 7200
+        deadline = time.monotonic() + 7200
+
+        def wait_for_idle():
             while not idle():
                 require(time.monotonic() < deadline, "workstation still busy")
-                time.sleep(300)
-            result = browser()
-            if result:
-                notices.append(result)
+                # Avoid sampling at the same point in every five-minute sync cycle.
+                time.sleep(37)
+
+        try:
+            if re.search(r"^browser-use\s", outdated, re.M):
+                wait_for_idle()
+                result = browser()
+                if result:
+                    notices.append(result)
             for tool, change in changes.items():
                 if not change:
                     continue
-                while not idle():
-                    require(time.monotonic() < deadline, "workstation still busy")
-                    time.sleep(300)
+                wait_for_idle()
                 with (SYNC / "run.lock").open("a") as sync:
                     fcntl.flock(sync, fcntl.LOCK_EX)
                     data = preflight()
