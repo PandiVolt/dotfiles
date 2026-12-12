@@ -3,7 +3,7 @@
 # Reapplying unchanged dotfiles does not interrupt running T3 threads.
 set -euo pipefail
 
-T3_VERSION=0.1.6
+T3_VERSION=0.1.15
 export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
 # Apply has the service-account token. Neither the installer nor the service
 # should inherit it, or API keys that override the provider subscription.
