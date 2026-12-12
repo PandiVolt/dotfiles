@@ -11,6 +11,7 @@
 {{- /* No Claude attribution: commits and PRs carry only the agent's identity. */ -}}
 {{- $settings = setValueAtPath "attribution.commit" "" $settings -}}
 {{- $settings = setValueAtPath "attribution.pr" "" $settings -}}
+{{- $settings = setValueAtPath "feedbackDrafts" "off" $settings -}}
 {{- /* The token cannot read the subscription plan, so without a model set
        Claude Code falls back to its generic default. */ -}}
 {{- $settings = setValueAtPath "model" "claude-opus-5-5" $settings -}}
