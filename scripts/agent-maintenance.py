@@ -26,8 +26,9 @@ SCRIPTS = ROOT / "home/.chezmoiscripts"
 
 
 def run(*args, timeout=120, **kwargs):
-    result = subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                            text=True, timeout=timeout, **kwargs)
+    if "input" not in kwargs:
+        kwargs["stdin"] = subprocess.DEVNULL
+    result = subprocess.run(args, stdout=subprocess.PIPE, text=True, timeout=timeout, **kwargs)
     if result.returncode:
         if args[0] == "bash" and "--maintenance" in args:
             print(result.stdout, file=sys.stderr)
@@ -76,12 +77,22 @@ def preflight():
     return data
 
 
+# The work count in gateway_state.json can stay above zero after a cron job ends,
+# so ask the running gateway through its control socket, as Hermes' stop guard does.
+LIVE_WORK = """import json, sys
+from pathlib import Path
+from gateway.control_socket import query_gateway_control
+print(json.dumps(query_gateway_control(Path(sys.argv[1]), "active-work", timeout=10)))
+"""
+
+
 def gateway_idle():
     gateway = json.loads((HERMES / "gateway_state.json").read_text())
-    require(gateway["gateway_state"] == "running" and gateway["pid"] == int(run(
-        "systemctl", "--user", "show", UNITS["Hermes"], "-p", "MainPID", "--value")),
-        "gateway is not ready")
-    return gateway["active_agents"] == 0 and not gateway.get("active_work")
+    pid = int(run("systemctl", "--user", "show", UNITS["Hermes"], "-p", "MainPID", "--value"))
+    require(gateway["gateway_state"] == "running" and gateway["pid"] == pid, "gateway is not ready")
+    work = json.loads(run("hermes-python", HERMES, input=LIVE_WORK, timeout=60))
+    require(work and work["pid"] == pid, "gateway did not report its work")
+    return work["active_agents"] == 0 and not work["active_work"]
 
 
 def t3_idle():
