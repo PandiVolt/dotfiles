@@ -380,7 +380,6 @@ def main():
         with (SYNC / "run.lock").open("a") as sync:
             fcntl.flock(sync, fcntl.LOCK_EX)
             preflight()
-            initial = git("rev-parse", "HEAD")
         changes = {tool: release(tool) for tool in UNITS}
         print("Releases:", {t: c[0] if c else "current" for t, c in changes.items()})
         if args.check:
@@ -407,11 +406,14 @@ def main():
         run("systemctl", "--user", "is-active", "--quiet", UNITS["Hermes"])
         run("systemctl", "--user", "is-active", "--quiet", UNITS["T3"])
         notices = []
-        deadline = time.monotonic() + 7200
 
         def wait_for_idle():
+            # Wait without a limit. The heartbeat reports an update still pending at 08:00.
+            busy = [name for name, check in (("Hermes", gateway_idle), ("T3", t3_idle),
+                                             ("Browser Use", browser_idle)) if not check()]
+            if busy:
+                print("Waiting for idle sessions in", ", ".join(busy), flush=True)
             while not idle():
-                require(time.monotonic() < deadline, "workstation still busy")
                 # Avoid sampling at the same point in every five-minute sync cycle.
                 time.sleep(37)
 
@@ -421,16 +423,15 @@ def main():
                 result = browser()
                 if result:
                     notices.append(result)
-            for tool, change in changes.items():
-                if not change:
-                    continue
+            for tool in [tool for tool, change in changes.items() if change]:
                 wait_for_idle()
                 with (SYNC / "run.lock").open("a") as sync:
                     fcntl.flock(sync, fcntl.LOCK_EX)
                     data = preflight()
-                    clean(initial)
-                    notices.append(update(tool, change, data))
-                    initial = git("rev-parse", "HEAD")
+                    # Sync can change the checkout during the wait. Read the pin again.
+                    change = release(tool)
+                    if change:
+                        notices.append(update(tool, change, data))
         finally:
             if notices:
                 notice.write_text("Updated " + ", ".join(notices))
