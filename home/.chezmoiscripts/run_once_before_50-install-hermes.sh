@@ -6,8 +6,8 @@
 
 set -euo pipefail
 
-# Hermes Agent v1.0.2 (tag v1.0.2).
-HERMES_COMMIT=750c82d8c6ea29fe0d431cd71d4baef86692eb64
+# Hermes Agent v1.0.3 (tag v1.0.3).
+HERMES_COMMIT=0d1146454c1f98757ec420f14ab480c29dc8367e
 
 # mise's shims give the installer Omarchy's Node, so it does not download its
 # own.
